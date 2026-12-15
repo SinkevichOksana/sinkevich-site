@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семинар — запись и оплата</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== ВНЕШНИЙ ВИД ===== */
+  :root{
+    --paper:#faf6f0; --ink:#2b2622; --muted:#7a6f66; --line:#e7ddd0;
+    --accent:#c0532f; --accent-dark:#9c3f20; --card:#ffffff; --soft:#f3e9dc; --ok:#2f7d4f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  header.top{padding:22px 0;border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .brand{font:600 18px Lora,serif;letter-spacing:.02em}
+  .tag{font-size:13px;color:var(--muted)}
+
+  .hero{padding:56px 0 34px}
+  .kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+          color:var(--accent);margin-bottom:14px}
+  h1{font:600 clamp(30px,5vw,48px)/1.15 Lora,serif;margin:0 0 14px}
+  .sub{font-size:19px;color:var(--muted);max-width:720px;margin:0 0 26px}
+  .facts{display:flex;flex-wrap:wrap;gap:10px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
+  .fact b{font-weight:600}
+  .hero img{width:100%;max-height:380px;object-fit:cover;border-radius:18px;margin-top:30px;display:block}
+
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;padding:20px 0 60px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .about h2,.order h2{font:600 24px Lora,serif;margin:0 0 14px}
+  .about p{margin:0 0 14px}
+
+  .order{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;align-self:start;
+         position:sticky;top:20px;box-shadow:0 10px 30px rgba(80,50,20,.06)}
+  .tariff{display:flex;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;
+          cursor:pointer;transition:.15s}
+  .tariff:hover{border-color:#d6c3ad}
+  .tariff input{margin-top:5px;accent-color:var(--accent)}
+  .tariff.sel{border-color:var(--accent);background:#fff8f3}
+  .t-name{font-weight:600}
+  .t-price{margin-left:auto;font:600 19px Lora,serif;white-space:nowrap}
+  .t-about{font-size:14px;color:var(--muted)}
+  label.f{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+  .order input[type=text],.order input[type=tel],.order input[type=email]{
+    width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fffdfb}
+  .order input:focus{outline:none;border-color:var(--accent)}
+  .agree{display:flex;gap:10px;font-size:13px;color:var(--muted);margin:16px 0 4px;align-items:flex-start}
+  .agree input{margin-top:3px;accent-color:var(--accent)}
+  .agree a{color:var(--accent)}
+  button.pay{width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:var(--accent);color:#fff;
+             font:700 17px Manrope,sans-serif;cursor:pointer;transition:.15s}
+  button.pay:hover{background:var(--accent-dark)}
+  button.pay:disabled{opacity:.55;cursor:default}
+  .secure{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+  .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14.5px;display:none}
+  .msg.err{display:block;background:#fdecea;color:#8a2b1c}
+  .msg.info{display:block;background:var(--soft);color:var(--ink)}
+
+  .banner{border-radius:16px;padding:20px 22px;margin:26px 0 0;font-size:16px}
+  .banner.ok{background:#e6f4e6;color:#1f5a37}
+  .banner.bad{background:#fdecea;color:#8a2b1c}
+  .banner.wait{background:var(--soft)}
+  .banner b{font:600 20px Lora,serif;display:block;margin-bottom:4px}
+
+  .closed{background:var(--soft);border-radius:14px;padding:18px;text-align:center}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13.5px;color:var(--muted)}
+  footer a{color:var(--muted)}
+  .skeleton{color:var(--muted);padding:80px 0;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Семинары</div>
+    <div class="tag">запись и оплата онлайн</div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="skeleton">Загружаем семинар…</div>
+</main>
+
+<footer>
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<script>
+/* ============================================================
+   ЕДИНСТВЕННАЯ НАСТРОЙКА СТРАНИЦЫ:
+   вставьте сюда адрес веб-приложения из Apps Script
+   (он заканчивается на /exec). Пока пусто — страница
+   показывает пример.
+   ============================================================ */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMZH_FhwLW20AbbIRhsiEY3vHl_g8Fti8HpAvzCuvZyMgSsqZWUYPmh4znOALHlcOZoQ/exec'; // НОВОЕ
+
+
+/* ---------- пример для просмотра (когда SCRIPT_URL пустой) ---------- */
+const DEMO = {
+  ok: true,
+  seminar: {
+    title: 'Арт-терапия: как рисунок помогает услышать себя',
+    subtitle: 'Практический семинар для взрослых. Опыт рисования не нужен.',
+    date: '18 января 2027, 11:00–15:00',
+    place: 'Москва / онлайн',
+    host: 'Оксана Синкевич',
+    description: 'Здесь подробный рассказ о семинаре.\nКаждая новая строка в таблице — новый абзац на странице.\nЧто будет, что взять с собой, для кого этот семинар.',
+    open: true, image: '', code: '2027-01'
+  },
+  tariffs: [
+    { id: 2, name: 'Очное участие', price: 3500, about: 'Семинар в зале, все материалы, чай' },
+    { id: 3, name: 'Онлайн', price: 2000, about: 'Трансляция и запись на 30 дней' },
+    { id: 4, name: 'Только запись', price: 1200, about: 'Запись семинара на 30 дней' }
+  ],
+  org: { name: 'ИП Синкевич О.', inn: '000000000000', phone: '+7 (000) 000-00-00', email: 'hello@example.ru', offer: '#' }
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub = n => Number(n).toLocaleString('ru-RU') + ' ₽';
+
+let DATA = null, chosen = null;
+
+async function load() {
+  try {
+    if (!SCRIPT_URL) { DATA = DEMO; }
+    else {
+      const r = await fetch(SCRIPT_URL + '?action=info');
+      DATA = await r.json();
+      if (!DATA.ok) throw new Error(DATA.error);
+    }
+    render();
+    afterReturn();
+  } catch (e) {
+    $('#app').innerHTML = '<div class="skeleton">Не получилось загрузить семинар. Обновите страницу чуть позже.</div>';
+  }
+}
+
+function render() {
+  const s = DATA.seminar, t = DATA.tariffs, o = DATA.org;
+  document.title = s.title + ' — запись и оплата';
+  const paras = s.description.split(/\n+/).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
+  const facts = [
+    s.date && '<span class="fact">📅 <b>' + esc(s.date) + '</b></span>',
+    s.place && '<span class="fact">📍 ' + esc(s.place) + '</span>',
+    s.host && '<span class="fact">👤 ' + esc(s.host) + '</span>' // НОВОЕ
+  ].filter(Boolean).join('');
+
+  chosen = t[0] ? t[0].id : null;
+  const tariffsHtml = t.map((x, i) => `
+    <label class="tariff ${i === 0 ? 'sel' : ''}" data-id="${x.id}">
+      <input type="radio" name="tariff" value="${x.id}" ${i === 0 ? 'checked' : ''}>
+      <div><div class="t-name">${esc(x.name)}</div><div class="t-about">${esc(x.about)}</div></div>
+      <div class="t-price">${rub(x.price)}</div>
+    </label>`).join('');
+
+  const offerLink = o.offer ? `<a href="${esc(o.offer)}" target="_blank">условиями оферты</a>` : 'условиями оферты';
+
+  const formHtml = (!s.open || !t.length)
+    ? '<div class="closed"><b>Запись закрыта.</b><br>Следите за новыми темами — каждый месяц новый семинар.</div>'
+    : `
+      ${tariffsHtml}
+      <label class="f" for="name">Имя и фамилия</label>
+      <input type="text" id="name" autocomplete="name" placeholder="Анна Иванова">
+      <label class="f" for="phone">Телефон</label>
+      <input type="tel" id="phone" autocomplete="tel" placeholder="+7 900 000-00-00">
+      <label class="f" for="email">Email (сюда придёт чек)</label>
+      <input type="email" id="email" autocomplete="email" placeholder="anna@mail.ru">
+      <label class="agree"><input type="checkbox" id="agree">
+        <span>Я согласен(на) с ${offerLink} и на обработку персональных данных</span></label>
+      <button class="pay" id="payBtn">Оплатить ${t[0] ? rub(t[0].price) : ''}</button>
+      <div class="secure">🔒 Оплата на защищённой странице Т-Банка: карта, СБП, T-Pay</div>
+      <div class="msg" id="msg"></div>`;
+
+  $('#app').innerHTML = `
+    <section class="hero">
+      <span class="kicker">Семинар месяца</span>
+      <h1>${esc(s.title)}</h1>
+      ${s.subtitle ? '<p class="sub">' + esc(s.subtitle) + '</p>' : ''}
+      <div class="facts">${facts}</div>
+      <div id="banner"></div>
+      ${s.image ? '<img src="' + esc(s.image) + '" alt="">' : ''}
+    </section>
+    <section class="grid">
+      <div class="about"><h2>О семинаре</h2>${paras}</div>
+      <aside class="order"><h2>Записаться</h2>${formHtml}</aside>
+    </section>`;
+
+  $('#foot').innerHTML = [
+    esc(o.name), o.inn && 'ИНН ' + esc(o.inn),
+    o.phone && esc(o.phone), o.email && '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a>',
+    o.offer && '<a href="' + esc(o.offer) + '" target="_blank">Оферта</a>'
+  ].filter(Boolean).join(' · ');
+
+  document.querySelectorAll('.tariff').forEach(el => el.addEventListener('click', () => {
+    document.querySelectorAll('.tariff').forEach(x => x.classList.remove('sel'));
+    el.classList.add('sel');
+    el.querySelector('input').checked = true;
+    chosen = Number(el.dataset.id);
+    const tt = DATA.tariffs.find(x => x.id === chosen);
+    $('#payBtn').textContent = 'Оплатить ' + rub(tt.price);
+  }));
+  const btn = $('#payBtn'); if (btn) btn.addEventListener('click', pay);
+}
+
+function showMsg(text, kind) { const m = $('#msg'); m.className = 'msg ' + kind; m.textContent = text; }
+
+async function pay() {
+  const name = $('#name').value.trim(), phone = $('#phone').value.trim(), email = $('#email').value.trim();
+  if (!name || !phone || !email) return showMsg('Пожалуйста, заполните имя, телефон и email.', 'err');
+  if (!$('#agree').checked) return showMsg('Нужно отметить согласие с условиями.', 'err');
+  if (!SCRIPT_URL) return showMsg('Это пример страницы. Когда подключим скрипт, здесь откроется оплата Т-Банка.', 'info');
+
+  const btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'Готовим оплату…';
+  try {
+    const r = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name, phone, email, tariffId: chosen })
+    });
+    const res = await r.json();
+    if (res.ok && res.url) { window.location.href = res.url; return; }
+    showMsg(res.error || 'Что-то пошло не так. Попробуйте ещё раз.', 'err');
+  } catch (e) {
+    showMsg('Нет связи. Проверьте интернет и попробуйте ещё раз.', 'err');
+  }
+  btn.disabled = false;
+  const tt = DATA.tariffs.find(x => x.id === chosen); btn.textContent = 'Оплатить ' + rub(tt.price);
+}
+
+/* Человек вернулся со страницы банка */
+async function afterReturn() {
+  const q = new URLSearchParams(location.search);
+  const order = q.get('order'), result = q.get('result');
+  if (!order) return;
+  const b = $('#banner');
+  if (result === 'fail') {
+    b.innerHTML = '<div class="banner bad"><b>Оплата не прошла</b>Деньги не списаны. Можно попробовать ещё раз ниже.</div>';
+    return;
+  }
+  b.innerHTML = '<div class="banner wait"><b>Проверяем оплату…</b>Это займёт несколько секунд.</div>';
+  for (let i = 0; i < 6; i++) {
+    try {
+      const r = await fetch(SCRIPT_URL + '?action=check&order=' + encodeURIComponent(order));
+      const res = await r.json();
+      if (res.status === 'paid') {
+        b.innerHTML = '<div class="banner ok"><b>Спасибо! Оплата получена 🎉</b>Вы записаны на семинар. Чек придёт на вашу почту, а подробности мы пришлём ближе к дате.</div>';
+        return;
+      }
+      if (res.status === 'fail') {
+        b.innerHTML = '<div class="banner bad"><b>Оплата не прошла</b>Можно попробовать ещё раз ниже.</div>';
+        return;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  b.innerHTML = '<div class="banner wait"><b>Оплата ещё обрабатывается</b>Обычно это пара минут. Чек придёт на почту — если что-то не так, напишите нам.</div>';
+}
+
+load();
+</script>
+</body>
+</html>
