@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Семинар — запись и оплата</title>
+<title>Лекция — запись и оплата</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -77,13 +77,13 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="brand">Семинары</div>
+    <div class="brand">Лекции</div>
     <div class="tag">запись и оплата онлайн</div>
   </div>
 </header>
 
 <main class="wrap" id="app">
-  <div class="skeleton">Загружаем семинар…</div>
+  <div class="skeleton">Загружаем лекцию…</div>
 </main>
 
 <footer>
@@ -137,7 +137,7 @@ async function load() {
     render();
     afterReturn();
   } catch (e) {
-    $('#app').innerHTML = '<div class="skeleton">Не получилось загрузить семинар. Обновите страницу чуть позже.</div>';
+    $('#app').innerHTML = '<div class="skeleton">Не получилось загрузить лекцию. Обновите страницу чуть позже.</div>';
   }
 }
 
@@ -162,7 +162,7 @@ function render() {
   const offerLink = o.offer ? `<a href="${esc(o.offer)}" target="_blank">условиями оферты</a>` : 'условиями оферты';
 
   const formHtml = (!s.open || !t.length)
-    ? '<div class="closed"><b>Запись закрыта.</b><br>Следите за новыми темами — каждый месяц новый семинар.</div>'
+    ? '<div class="closed"><b>Запись закрыта.</b><br>Следите за новыми темами — каждый месяц новая лекция.</div>'
     : `
       ${tariffsHtml}
       <label class="f" for="name">Имя и фамилия</label>
@@ -179,7 +179,7 @@ function render() {
 
   $('#app').innerHTML = `
     <section class="hero">
-      <span class="kicker">Семинар месяца</span>
+      <span class="kicker">Лекция месяца</span>
       <h1>${esc(s.title)}</h1>
       ${s.subtitle ? '<p class="sub">' + esc(s.subtitle) + '</p>' : ''}
       <div class="facts">${facts}</div>
@@ -187,7 +187,7 @@ function render() {
       ${s.image ? '<img src="' + esc(s.image) + '" alt="">' : ''}
     </section>
     <section class="grid">
-      <div class="about"><h2>О семинаре</h2>${paras}</div>
+      <div class="about"><h2>О лекции</h2>${paras}</div>
       <aside class="order"><h2>Записаться</h2>${formHtml}</aside>
     </section>`;
 
@@ -249,7 +249,7 @@ async function afterReturn() {
       const r = await fetch(SCRIPT_URL + '?action=check&order=' + encodeURIComponent(order));
       const res = await r.json();
       if (res.status === 'paid') {
-        b.innerHTML = '<div class="banner ok"><b>Спасибо! Оплата получена 🎉</b>Вы записаны на семинар. Чек придёт на вашу почту, а подробности мы пришлём ближе к дате.</div>';
+        b.innerHTML = '<div class="banner ok"><b>Спасибо! Оплата получена 🎉</b>Вы записаны на лекцию. Чек придёт на вашу почту, а подробности мы пришлём ближе к дате.</div>';
         return;
       }
       if (res.status === 'fail') {
